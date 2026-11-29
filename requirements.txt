@@ -1,0 +1,14 @@
+numpy>=1.26
+pandas>=2.1
+scipy>=1.11
+scikit-learn>=1.4
+statsmodels>=0.14
+pyyaml>=6
+# optional: enables the XGBoost entry in tree_ensembles_compare
+xgboost>=2.0
+# optional: enables SMOTE and undersampling in resample_in_pipeline
+imbalanced-learn>=0.12
+# optional: only for dsa/llm_claude.py
+anthropic>=2.0
+# tests
+pytest>=8

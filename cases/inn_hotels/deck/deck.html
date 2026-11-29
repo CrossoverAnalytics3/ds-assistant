@@ -1,0 +1,503 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>INN Hotels Cancellations</title>
+<style>
+  @page { size: 1280px 720px; margin: 0; }
+  :root {
+    --ink: #191919; --ink-2: #555b66; --ink-3: #8a909a;
+    --blue: #257de0; --blue-soft: #e8f1fc; --orange: #f47230; --orange-soft: #fdeee6;
+    --rule: #e6e8eb; --bg: #ffffff; --panel: #f6f7f9;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: var(--bg); }
+  body { font-family: "Inter", sans-serif; color: var(--ink); font-size: 19px; line-height: 1.42;
+         -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .slide { width: 1280px; height: 720px; padding: 52px 64px 44px; position: relative; overflow: hidden;
+           page-break-after: always; break-after: page; background: var(--bg); display: flex; flex-direction: column; }
+  .kicker { font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--blue); margin-bottom: 10px; }
+  h1 { font-family: "Inter Display", "Inter", sans-serif; font-size: 34px; line-height: 1.18; font-weight: 650; letter-spacing: -.01em; max-width: 1100px; }
+  h2 { font-size: 20px; font-weight: 650; margin-bottom: 10px; }
+  .body { flex: 1; display: flex; gap: 40px; margin-top: 26px; min-height: 0; }
+  .col { flex: 1; min-width: 0; }
+  .col.narrow { flex: 0 0 380px; }
+  ul { list-style: none; }
+  li { padding-left: 18px; position: relative; margin-bottom: 11px; }
+  li::before { content: ""; position: absolute; left: 0; top: .62em; width: 7px; height: 7px; border-radius: 2px; background: var(--blue); }
+  b, strong { font-weight: 650; }
+  .muted { color: var(--ink-2); }
+  .small { font-size: 15px; }
+  .tiny { font-size: 13px; color: var(--ink-3); }
+  .chart { width: 100%; }
+  .chart img { max-width: 100%; max-height: 410px; width: auto; display: block; }
+  .footer { position: absolute; left: 64px; right: 64px; bottom: 20px; display: flex; justify-content: space-between;
+            font-size: 12px; color: var(--ink-3); border-top: 1px solid var(--rule); padding-top: 8px; }
+  .stats { display: flex; gap: 16px; margin-bottom: 18px; }
+  .stat { flex: 1; background: var(--panel); border-radius: 10px; padding: 16px 18px; }
+  .stat .v { font-family: "Inter Display", "Inter", sans-serif; font-size: 34px; font-weight: 650; line-height: 1.1; }
+  .stat .v.o { color: var(--orange); } .stat .v.b { color: var(--blue); }
+  .stat .l { font-size: 14px; color: var(--ink-2); margin-top: 4px; }
+  table { border-collapse: collapse; width: 100%; font-size: 16px; }
+  th { text-align: left; font-weight: 600; color: var(--ink-2); font-size: 13px; text-transform: uppercase; letter-spacing: .04em;
+       border-bottom: 1.5px solid var(--ink); padding: 7px 10px; }
+  td { padding: 8px 10px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  td.n, th.n { text-align: right; }
+  tr.hl td { background: var(--orange-soft); font-weight: 600; }
+  .callout { background: var(--blue-soft); border-radius: 10px; padding: 14px 18px; font-size: 16px; }
+  .callout.o { background: var(--orange-soft); }
+  .tag { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 99px; background: var(--panel); color: var(--ink-2); }
+  /* title slide */
+  .title { background: #0f2a4a; color: #fff; justify-content: center; }
+  .title h1 { font-size: 52px; max-width: 900px; color: #fff; }
+  .title .sub { font-size: 22px; color: #c9d6e6; margin-top: 18px; max-width: 820px; }
+  .title .meta { position: absolute; left: 64px; bottom: 44px; font-size: 15px; color: #9fb3cc; }
+  .title .bar { width: 72px; height: 5px; background: var(--orange); border-radius: 3px; margin-bottom: 26px; }
+  .num { display: inline-flex; width: 28px; height: 28px; border-radius: 50%; background: var(--blue); color: #fff; font-size: 14px;
+         font-weight: 650; align-items: center; justify-content: center; margin-right: 12px; flex: none; }
+  .rec { display: flex; align-items: flex-start; margin-bottom: 15px; }
+  .rec p { margin-top: 1px; }
+  .rule-row td:first-child { width: 68%; }
+  .section { background: var(--panel); justify-content: center; }
+  .section h1 { font-size: 44px; }
+  .section .sub { font-size: 20px; color: var(--ink-2); margin-top: 14px; max-width: 900px; }
+</style>
+</head>
+<body>
+
+<!-- 1 -->
+<section class="slide title">
+  <div class="bar"></div>
+  <h1>Predicting booking cancellations at INN Hotels</h1>
+  <p class="sub">What drives cancellations, which bookings will cancel, and the cancellation and refund policies that protect revenue</p>
+  <p class="meta">Business presentation &nbsp;·&nbsp; Booking data: 36,275 reservations, 2017 to 2018</p>
+</section>
+
+<!-- 2 -->
+<section class="slide">
+  <div class="kicker">Executive summary</div>
+  <h1>One booking in three is canceled, and the riskiest ones can be spotted at booking time</h1>
+  <div class="body">
+    <div class="col">
+      <ul>
+        <li><b>32.8% of bookings are canceled</b> (11,885 of 36,275), most of them made far in advance.</li>
+        <li><b>Lead time is the strongest driver.</b> Bookings made within a week cancel 9% of the time; bookings made more than 9 months ahead, 80%.</li>
+        <li><b>Commitment signals predict who shows up.</b> No booking with 3 or more special requests was canceled; repeat guests cancel 1.7% of the time.</li>
+        <li><b>Online is the riskiest channel:</b> 64% of bookings, 36.5% canceled.</li>
+        <li><b>The recommended model, a pruned decision tree, catches 86% of cancellations</b> on unseen test bookings, and 77% of the bookings it flags really cancel (F1 0.81).</li>
+      </ul>
+    </div>
+    <div class="col narrow">
+      <div class="callout o">
+        <h2>What we recommend</h2>
+        <ul class="small">
+          <li>Deposits or non-refundable rates on long-lead, higher-priced bookings (they cancel 98% of the time)</li>
+          <li>Free-cancellation windows that shrink as lead time grows</li>
+          <li>Flexible terms and perks for repeat and committed guests</li>
+          <li>Use the model's score for reminders, and for cautious overbooking once its counts are checked</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="footer"><span>INN Hotels · Booking cancellations</span><span>2</span></div>
+</section>
+
+<!-- 3 -->
+<section class="slide">
+  <div class="kicker">Problem definition</div>
+  <h1>Cancellations cost the hotel revenue, margin and staff time, especially at the last minute</h1>
+  <div class="body">
+    <div class="col">
+      <h2>The business problem</h2>
+      <ul>
+        <li>Rooms that can't be resold after a cancellation are lost revenue.</li>
+        <li>Reselling costs money: higher channel commissions, paid publicity, last-minute discounts.</li>
+        <li>Staff time goes into rearranging guests and inventory.</li>
+        <li>Free or cheap cancellation and online booking make canceling easy for guests.</li>
+      </ul>
+    </div>
+    <div class="col">
+      <h2>Objective</h2>
+      <ul>
+        <li>Find the factors that drive cancellations.</li>
+        <li>Build a model that predicts, at booking time, which bookings will cancel.</li>
+        <li>Turn both into profitable cancellation and refund policies.</li>
+      </ul>
+      <div class="callout" style="margin-top:16px">
+        <h2>How we judge the model: F1 score</h2>
+        <p class="small">Both errors are costly. A missed cancellation leaves a room empty; a false alarm can lead the hotel to overbook or treat a good guest badly. F1 balances catching cancellations (recall) with being right when we flag one (precision).</p>
+      </div>
+    </div>
+  </div>
+  <div class="footer"><span>INN Hotels · Booking cancellations</span><span>3</span></div>
+</section>
+
+<!-- 4 -->
+<section class="slide">
+  <div class="kicker">Data overview</div>
+  <h1>36,275 bookings with 19 attributes: complete data, with a few values to clean</h1>
+  <div class="body">
+    <div class="col">
+      <div class="stats">
+        <div class="stat"><div class="v b">36,275</div><div class="l">bookings, one row each</div></div>
+        <div class="stat"><div class="v b">0</div><div class="l">missing values</div></div>
+        <div class="stat"><div class="v o">32.8%</div><div class="l">canceled</div></div>
+      </div>
+      <ul>
+        <li><b>Booking details:</b> guests, weekday and weekend nights, meal plan, room type, parking, special requests.</li>
+        <li><b>Timing and price:</b> lead time, arrival date, average price per night (dynamic).</li>
+        <li><b>Customer:</b> market segment, repeat guest, previous cancellations and stays.</li>
+        <li>Arrivals cover July 2017 to December 2018 (2017 holds only the second half of the year).</li>
+      </ul>
+    </div>
+    <div class="col narrow">
+      <h2>Sanity checks and fixes</h2>
+      <table class="small">
+        <tr><th>Finding</th><th>Action</th></tr>
+        <tr><td>545 rooms priced at 0: 354 Complementary, 191 Online</td><td>Kept (complimentary stays and promotions)</td></tr>
+        <tr><td>1 room at €540, far above all others</td><td>Capped at the upper whisker (€179.55)</td></tr>
+        <tr><td>3 bookings with 9 or 10 children</td><td>Set to 3 (entry errors)</td></tr>
+        <tr><td>Booking_ID is unique per row</td><td>Dropped (no predictive value)</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="footer"><span>INN Hotels · Booking cancellations</span><span>4</span></div>
+</section>
+
+<!-- 5 -->
+<section class="slide">
+  <div class="kicker">EDA · Market segment</div>
+  <h1>Online brings most bookings and cancels the most; Corporate and complimentary guests rarely cancel</h1>
+  <div class="body">
+    <div class="col"><div class="chart"><img src="assets/seg_rate.svg" alt="Cancellation rate by market segment"></div>
+      <p class="tiny">Cancellation rate by market segment; n = bookings; dashed line = overall rate (32.8%).</p></div>
+    <div class="col narrow">
+      <ul>
+        <li><b>Online: 64% of bookings</b> and a 36.5% cancellation rate, above the 32.8% average.</li>
+        <li><b>Offline: 29% of bookings</b>, 29.9% canceled.</li>
+        <li><b>Corporate cancels only 10.9%</b>: business travel is planned and often paid by the company.</li>
+        <li><b>Complementary stays never cancel</b> (0 of 391).</li>
+        <li>Aviation is small (125 bookings), 29.6% canceled.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer"><span>INN Hotels · Booking cancellations</span><span>5</span></div>
+</section>
+
+<!-- 6 -->
+<section class="slide">
+  <div class="kicker">EDA · Lead time</div>
+  <h1>The further ahead a booking is made, the more likely it is to be canceled</h1>
+  <div class="body">
+    <div class="col"><div class="chart"><img src="assets/lead_rate.svg" alt="Cancellation rate by lead time"></div>
+      <p class="tiny">Cancellation rate by days between booking and arrival; n = bookings; dashed line = overall rate (32.8%).</p></div>
+    <div class="col narrow">
+      <ul>
+        <li>Canceled bookings were made a <b>median 122 days</b> ahead, against <b>39 days</b> for bookings that went ahead.</li>
+        <li>The rate climbs steadily: <b>9%</b> within a week, <b>25%</b> at 1 to 3 months, <b>45%</b> at 3 to 6 months, <b>80%</b> beyond 9 months.</li>
+        <li>Long lead times leave guests more time to change plans, and some early bookings are likely placeholders while guests decide.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer"><span>INN Hotels · Booking cancellations</span><span>6</span></div>
+</section>
+
+<!-- 7 -->
+<section class="slide">
+  <div class="kicker">EDA · Commitment signals</div>
+  <h1>Guests who ask for something, bring a car or come back are the ones who show up</h1>
+  <div class="body">
+    <div class="col"><div class="chart"><img src="assets/req_rate.svg" alt="Cancellation rate by special requests"></div>
+      <p class="tiny">Cancellation rate by number of special requests; n = bookings; dashed line = overall rate (32.8%).</p></div>
+    <div class="col narrow">
+      <div class="stats">
+        <div class="stat"><div class="v b">1.7%</div><div class="l">of repeat guests cancel, vs 33.6% of new guests</div></div>
+      </div>
+      <div class="stats">
+        <div class="stat"><div class="v b">10%</div><div class="l">cancel when parking is requested, vs 33% without</div></div>
+      </div>
+      <ul class="small">
+        <li>Each special request cuts the cancellation rate sharply: 43% with none, 24% with one, 15% with two, <b>0%</b> with three or more (761 bookings).</li>
+        <li>Repeat guests are only 2.6% of bookings, so there's room to grow this group.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer"><span>INN Hotels · Booking cancellations</span><span>7</span></div>
+</section>
+
+<!-- 8 -->
+<section class="slide">
+  <div class="kicker">EDA · Seasonality</div>
+  <h1>Autumn is busiest, but summer bookings cancel most; winter stays almost never cancel</h1>
+  <div class="body">
+    <div class="col"><div class="chart"><img src="assets/month.svg" alt="Bookings and cancellation rate by month"></div></div>
+    <div class="col narrow">
+      <ul>
+        <li><b>Busiest months: October</b> (5,317 bookings), September (4,611) and August (3,813). January is quietest (1,014).</li>
+        <li><b>Cancellations peak in July (45%) and June (40%)</b>, when rooms are booked early for holidays.</li>
+        <li><b>January (2%) and December (13%)</b> bookings rarely cancel.</li>
+        <li>Cancellations rose sharply from 2017 to 2018: <b>14.8% vs 40.5%</b> over the same July to December months.</li>
+      </ul>
+      <p class="tiny">2017 covers July to December only, which adds weight to the second half of the year.</p>
+    </div>
+  </div>
+  <div class="footer"><span>INN Hotels · Booking cancellations</span><span>8</span></div>
+</section>
+
+<!-- 9 -->
+<section class="slide">
+  <div class="kicker">EDA · Price</div>
+  <h1>Online rooms cost the most, and canceled bookings were booked at higher prices</h1>
+  <div class="body">
+    <div class="col"><div class="chart"><img src="assets/price_seg.svg" alt="Median room price by market segment"></div>
+      <p class="tiny">Median price per night by market segment.</p></div>
+    <div class="col narrow">
+      <ul>
+        <li>Canceled bookings had a <b>median price of €108</b>, against <b>€95</b> for bookings that went ahead.</li>
+        <li>Prices follow demand: about <b>€75 in January</b>, rising to <b>€112 to €116</b> from May to September.</li>
+        <li>Online prices vary most, consistent with dynamic pricing; Aviation prices barely move, likely contract rates.</li>
+        <li>Half board (Meal Plan 2) cancels at <b>46%</b>, against 31% for breakfast only.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer"><span>INN Hotels · Booking cancellations</span><span>9</span></div>
+</section>
+
+<!-- 10 -->
+<section class="slide">
+  <div class="kicker">EDA · Leading questions</div>
+  <h1>Answers to the six leading questions</h1>
+  <div class="body">
+    <div class="col">
+      <table>
+        <tr><th style="width:42%">Question</th><th>Answer</th></tr>
+        <tr><td>1. What are the busiest months?</td><td>October (14.7% of bookings), September (12.7%) and August (10.5%)</td></tr>
+        <tr><td>2. Which segment do most guests come from?</td><td>Online: 64.0% of bookings, then Offline at 29.0%</td></tr>
+        <tr><td>3. How do prices differ by segment?</td><td>Online highest (median €107), then Aviation €95, Offline €90, Corporate €79; Complementary is free</td></tr>
+        <tr><td>4. What share of bookings is canceled?</td><td>32.8% (11,885 bookings)</td></tr>
+        <tr><td>5. What share of repeat guests cancel?</td><td>1.7% (16 of 930), against 33.6% for new guests</td></tr>
+        <tr><td>6. Do special requests affect cancellation?</td><td>Yes: from 43% with no request down to 0% with three or more</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="footer"><span>INN Hotels · Booking cancellations</span><span>10</span></div>
+</section>
+
+<!-- 11 -->
+<section class="slide">
+  <div class="kicker">Data preprocessing</div>
+  <h1>Preparing the data: clean values, encode categories, and hold out 30% for an honest test</h1>
+  <div class="body">
+    <div class="col">
+      <ul>
+        <li><b>Missing values:</b> none, so no imputation was needed.</li>
+        <li><b>Outliers:</b> the €540 room capped at €179.55; 9 and 10 children set to 3. Other extreme values (long lead times, premium prices) are real and were kept.</li>
+        <li><b>Target:</b> Canceled = 1, Not canceled = 0.</li>
+        <li><b>Encoding:</b> meal plan, room type and market segment one-hot encoded (first level dropped).</li>
+        <li><b>Split:</b> 70% train (25,392 bookings), 30% test (10,883). The cancellation rate is 32.9% in train and 32.4% in test.</li>
+      </ul>
+    </div>
+    <div class="col narrow">
+      <div class="callout">
+        <h2>Multicollinearity check (VIF)</h2>
+        <p class="small">Only the market-segment levels show high VIF. That's expected: levels of one variable nearly add up to one. All other features are low, so the logistic regression coefficients can be read safely.</p>
+      </div>
+    </div>
+  </div>
+  <div class="footer"><span>INN Hotels · Booking cancellations</span><span>11</span></div>
+</section>
+
+<!-- 12 -->
+<section class="slide">
+  <div class="kicker">Model 1 · Logistic regression</div>
+  <h1>Logistic regression: early, pricier bookings raise the odds of cancelling; commitment signals cut them</h1>
+  <div class="body">
+    <div class="col"><div class="chart"><img src="assets/odds.svg" alt="Change in odds of cancellation by feature"></div>
+      <p class="tiny">Change in the odds of cancellation for each feature, holding the others fixed. All shown are significant at 5%.</p></div>
+    <div class="col narrow">
+      <ul class="small">
+        <li><b>Each extra day of lead time: +1.6% odds</b>, about +60% per extra month.</li>
+        <li><b>Each extra euro of price: +1.9% odds</b>, about +21% per €10.</li>
+        <li>Each special request: <b>−77%</b>. Parking: <b>−80%</b>. Repeat guest: <b>−94%</b>.</li>
+        <li>Offline <b>−83%</b> and Corporate <b>−55%</b> odds, compared with the reference group (mostly Online).</li>
+        <li>Each previous cancellation: <b>+26%</b>.</li>
+      </ul>
+      <p class="tiny" style="margin-top:8px">The first fit didn't converge: categories with almost no cancellations (Complementary, Meal Plan 3) push their coefficients to extremes. Removing features with p &gt; 0.05 one at a time fixed it: 6 removed, 21 kept, pseudo R² 0.33.</p>
+    </div>
+  </div>
+  <div class="footer"><span>INN Hotels · Booking cancellations</span><span>12</span></div>
+</section>
+
+<!-- 13 -->
+<section class="slide">
+  <div class="kicker">Model 1 · Threshold tuning</div>
+  <h1>Lowering the threshold to 0.37 catches 11 points more cancellations at a small cost in precision</h1>
+  <div class="body">
+    <div class="col">
+      <table>
+        <tr><th>Threshold</th><th class="n">Train F1</th><th class="n">Test accuracy</th><th class="n">Test recall</th><th class="n">Test precision</th><th class="n">Test F1</th></tr>
+        <tr><td>0.50 (default)</td><td class="n">0.682</td><td class="n">0.805</td><td class="n">0.631</td><td class="n">0.729</td><td class="n">0.676</td></tr>
+        <tr class="hl"><td>0.37 (ROC curve)</td><td class="n">0.700</td><td class="n">0.796</td><td class="n">0.740</td><td class="n">0.666</td><td class="n">0.701</td></tr>
+        <tr><td>0.42 (precision-recall curve)</td><td class="n">0.699</td><td class="n">0.803</td><td class="n">0.704</td><td class="n">0.694</td><td class="n">0.699</td></tr>
+      </table>
+      <p class="tiny" style="margin-top:10px">Thresholds chosen on training data; test data used only to report. ROC-AUC: 0.863 train, 0.864 test.</p>
+    </div>
+    <div class="col narrow">
+      <ul>
+        <li><b>0.37 gives the best F1 (0.701)</b> and catches 74% of cancellations, against 63% at the default.</li>
+        <li>Train and test scores match closely, so the model generalizes and doesn't overfit.</li>
+        <li>Its value is explanation: every driver has a direction and a size the business can act on.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer"><span>INN Hotels · Booking cancellations</span><span>13</span></div>
+</section>
+
+<!-- 14 -->
+<section class="slide">
+  <div class="kicker">Model 2 · Decision tree</div>
+  <h1>A full decision tree memorizes the training data; pruning keeps the accuracy and removes the overfitting</h1>
+  <div class="body">
+    <div class="col">
+      <table>
+        <tr><th>Tree</th><th class="n">Leaves</th><th class="n">Train F1</th><th class="n">Test F1</th><th class="n">Test recall</th><th class="n">Test precision</th></tr>
+        <tr><td>Unpruned</td><td class="n">2,948</td><td class="n">0.991</td><td class="n">0.803</td><td class="n">0.812</td><td class="n">0.795</td></tr>
+        <tr><td>Pre-pruned (depth 6, max 50 leaves)</td><td class="n">50</td><td class="n">0.754</td><td class="n">0.754</td><td class="n">0.783</td><td class="n">0.728</td></tr>
+        <tr class="hl"><td>Post-pruned (cost complexity)</td><td class="n">394</td><td class="n">0.856</td><td class="n">0.808</td><td class="n">0.856</td><td class="n">0.766</td></tr>
+      </table>
+    </div>
+    <div class="col narrow">
+      <ul class="small">
+        <li><b>Unpruned:</b> 38 levels deep, near-perfect on train (0.99) but 0.80 on test. It has memorized bookings.</li>
+        <li><b>Pre-pruned:</b> grid search with 5-fold cross-validation picked depth 6, 50 leaves, at least 10 bookings per split. Train and test match exactly (0.754), but it's too simple to catch every pattern.</li>
+        <li><b>Post-pruned:</b> the best test F1 (0.808) and recall (86%), with a much smaller gap between train and test.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer"><span>INN Hotels · Booking cancellations</span><span>14</span></div>
+</section>
+
+<!-- 15 -->
+<section class="slide">
+  <div class="kicker">Model 2 · Feature importance</div>
+  <h1>Lead time drives the tree's decisions, followed by channel, price and special requests</h1>
+  <div class="body">
+    <div class="col"><div class="chart"><img src="assets/importance.svg" alt="Feature importance of the post-pruned tree"></div>
+      <p class="tiny">Post-pruned tree: share of total importance.</p></div>
+    <div class="col narrow">
+      <ul>
+        <li><b>Lead time alone carries 39%</b> of the tree's decisions.</li>
+        <li>Online channel (13%), room price (12%) and special requests (12%) follow.</li>
+        <li>Arrival month and day, nights and party size add the fine detail.</li>
+        <li>Both models agree on the top drivers, which makes the findings more trustworthy.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer"><span>INN Hotels · Booking cancellations</span><span>15</span></div>
+</section>
+
+<!-- 16 -->
+<section class="slide">
+  <div class="kicker">Model 2 · Decision rules</div>
+  <h1>The tree's clearest rules read like policy: long-lead, pricier bookings almost always cancel</h1>
+  <div class="body">
+    <div class="col">
+      <table class="rule-row">
+        <tr><th>If the booking is...</th><th class="n">Training bookings</th><th class="n">Canceled</th></tr>
+        <tr class="hl"><td>Made more than 151 days ahead, over €100 a night, arriving January to November, with 2 or fewer requests</td><td class="n">2,108</td><td class="n">100%</td></tr>
+        <tr><td>Made more than 151 days ahead, €83 to €100, for 2 adults, with no special requests</td><td class="n">660</td><td class="n">98%</td></tr>
+        <tr><td>Online, 14 to 151 days ahead, over €104, no requests, no parking, arriving June to October 2018</td><td class="n">877</td><td class="n">80%</td></tr>
+        <tr><td>Made within 90 days, with 2 or more special requests, up to 3 week nights</td><td class="n">2,126</td><td class="n">0%</td></tr>
+        <tr><td>Offline, made within 90 days, no requests, no weekend nights</td><td class="n">1,610</td><td class="n">0.1%</td></tr>
+        <tr><td>Not Online, made within 102 days, 1 special request, with a meal plan</td><td class="n">941</td><td class="n">0.6%</td></tr>
+      </table>
+      <p class="tiny" style="margin-top:8px">Rules from the post-pruned tree, simplified to their main conditions. Across all data, bookings made 151+ days ahead at over €100 arriving January to November number 3,055, and 98.4% canceled.</p>
+    </div>
+  </div>
+  <div class="footer"><span>INN Hotels · Booking cancellations</span><span>16</span></div>
+</section>
+
+<!-- 17 -->
+<section class="slide">
+  <div class="kicker">Model comparison</div>
+  <h1>The post-pruned decision tree is the best model for predicting cancellations</h1>
+  <div class="body">
+    <div class="col"><div class="chart"><img src="assets/compare.svg" alt="Test F1 by model"></div>
+      <p class="tiny">Test F1 on 10,883 held-out bookings. LR = logistic regression at the threshold shown.</p></div>
+    <div class="col narrow">
+      <ul class="small">
+        <li><b>Post-pruned tree: test F1 0.808</b>, accuracy 86.9%, recall 85.6%, precision 76.6%.</li>
+        <li>It beats the best logistic regression (0.701) by about 0.11, because cancellation risk isn't a straight line: it jumps at lead-time and price cut-offs that a tree captures directly.</li>
+        <li><b>Use the tree to score bookings</b> and the logistic regression to explain the drivers and size each lever.</li>
+        <li>The pre-pruned tree (50 leaves, F1 0.754) is the readable fallback if the hotel wants a short rulebook.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer"><span>INN Hotels · Booking cancellations</span><span>17</span></div>
+</section>
+
+<!-- 18 -->
+<section class="slide">
+  <div class="kicker">Recommendations · Cancellation and refund policy</div>
+  <h1>Profitable cancellation and refund policies</h1>
+  <div class="body">
+    <div class="col">
+      <div class="rec"><span class="num">1</span><p><b>Deposit or non-refundable rate on long-lead, higher-priced bookings.</b> Bookings made 151+ days ahead at over €100 cancel 98% of the time (3,055 bookings). A one-night deposit secures revenue or frees the room early enough to resell.</p></div>
+      <div class="rec"><span class="num">2</span><p><b>Shrink the free-cancellation window as lead time grows.</b> Short-lead bookings cancel 9 to 19%; beyond 6 months, 70 to 80%. For example: free cancellation until 7 days before arrival for short-lead bookings, 30 to 45 days for long-lead ones, then a fee.</p></div>
+      <div class="rec"><span class="num">3</span><p><b>Prepaid Online rates at a small discount.</b> Online is 64% of bookings and cancels 36.5% of the time; a cheaper non-refundable option moves some of that risk to guests who are sure.</p></div>
+    </div>
+    <div class="col">
+      <div class="rec"><span class="num">4</span><p><b>Keep flexible terms for low-risk guests.</b> Repeat guests (1.7%), Corporate (10.9%), guests with parking (10%) and guests with 2+ requests rarely cancel; strict rules would only push them to competitors.</p></div>
+      <div class="rec"><span class="num">5</span><p><b>Tighter terms in summer.</b> June and July cancel at 40 to 45%, exactly when rooms are worth most; that's where deposits pay off most.</p></div>
+      <div class="rec"><span class="num">6</span><p><b>Partial refunds for late cancellations.</b> Charge for the nights that can't be resold, refund the rest, so the hotel recovers revenue without pricing out guests.</p></div>
+    </div>
+  </div>
+  <div class="footer"><span>INN Hotels · Booking cancellations</span><span>18</span></div>
+</section>
+
+<!-- 19 -->
+<section class="slide">
+  <div class="kicker">Recommendations · Operations and growth</div>
+  <h1>Use the model day to day, and grow the guests who show up</h1>
+  <div class="body">
+    <div class="col">
+      <h2>Operations</h2>
+      <ul>
+        <li><b>Score every new booking</b> with the post-pruned tree; send reminders and ask high-risk guests to re-confirm 30 and 7 days before arrival.</li>
+        <li><b>Overbook with care:</b> add up cancellation rates (the raw score overstates the count by about 25%), count each group booking as one decision, and plan on the number reached 19 nights in 20. Start small, and pause when a month runs below plan.</li>
+        <li><b>Release unconfirmed high-risk rooms early</b> to channels, while there's time to sell them at full price.</li>
+      </ul>
+    </div>
+    <div class="col">
+      <h2>Marketing and data</h2>
+      <ul>
+        <li><b>Ask for preferences at booking</b> (room, arrival time, parking): each special request cuts the odds of cancelling by about 77%.</li>
+        <li><b>Grow the loyalty program:</b> repeat guests are 2.6% of bookings but almost never cancel.</li>
+        <li><b>Investigate the 2018 jump</b> in cancellations (14.8% to 40.5%) and retrain the model as patterns change.</li>
+        <li>Fix data entry issues (children counts, zero-priced Online rooms).</li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer"><span>INN Hotels · Booking cancellations</span><span>19</span></div>
+</section>
+
+<!-- 20 -->
+<section class="slide">
+  <div class="kicker">Appendix · Validation notes</div>
+  <h1>What to keep in mind before putting the model to work</h1>
+  <div class="body">
+    <div class="col">
+      <ul class="small">
+        <li><b>Group bookings.</b> 37% of rows share every detail with another booking (rooms of one group), and 96% of those groups all cancel or all stay. With a random split, 33% of test rooms belong to a group already seen in training. On those rooms the post-pruned tree scores F1 0.92; on rooms from new groups, <b>0.72</b>. The logistic regression shows a smaller gap (0.76 vs 0.65), so part of the difference is that groups are easier to predict and part is the tree remembering groups. Expect real-world performance closer to the new-group figure; splitting by group in the next version would measure it directly.</li>
+        <li><b>Pruning choice.</b> Following the template, the pruning level was chosen by its test-set F1. Choosing it with cross-validation on training data instead gives almost the same test F1 (0.80), so the conclusion holds.</li>
+        <li><b>Arrival year</b> is in the models (2018 bookings have +57% odds of cancelling). Future years fall outside the data, so the model should be retrained each year, or the year left out.</li>
+        <li><b>Segments.</b> The tree catches 86% of cancellations overall but 59% of Corporate ones; manage Corporate risk through contract terms.</li>
+        <li><b>Overbooking.</b> Bookings don't cancel independently. In a backtest on 550 arrival dates (full-code notebook), a plan built to fall short on 5% of nights fell short on 18%. Counting each group as one decision brought that to 10.5%, and to 5% in steady months. From September 2017 to January 2018 cancellations ran at 18% to 68% of the expected count, which no booking-level score can foresee.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer"><span>INN Hotels · Booking cancellations</span><span>20</span></div>
+</section>
+
+</body>
+</html>
