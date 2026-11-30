@@ -1,4 +1,4 @@
-# Second look: both cases through the judgment track
+# Second look: both cases through the strategy track
 
 I had two finished cases and a set of ideas from decision theory and the philosophy of science: independence errors, ergodicity, falsification, stocks and flows, strategic interaction. So I ran the cases against the ideas to see what broke.
 
@@ -71,6 +71,6 @@ What follows: test the deposit on a random share of long-lead bookings before ro
 
 ## Limits of this review
 
-- **The judgment playbooks aren't tested the way recipes are.** A recipe has a known answer on synthetic data. A list of questions doesn't. The evidence for stages 10 to 13 is this review: 2 cases, 1 reviewer, who also wrote the cases.
+- **The strategy playbooks aren't tested the way recipes are.** A recipe has a known answer on synthetic data. A list of questions doesn't. The evidence for stages 10 to 13 is this review: 2 cases, 1 reviewer, who also wrote the cases.
 - **The reaction maps are untested guesses**, labeled as such above.
 - **The ideas reached me through lecture summaries, and the summaries had errors.** One slide's Simpson's paradox chart contradicted its own title, a power-law curve was drawn the wrong way up, and a detection-accuracy figure of 85% turned out to come from one lab study that a later replication didn't match. Each idea was checked against arithmetic, the original source or the case data before it became a card.

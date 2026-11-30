@@ -4,7 +4,7 @@ Goal: predict how people will react to the decision, because the data describes 
 Inputs: the framing (Stage 11), the proposed change
 
 1. Who reacts to this decision?
-   Measure: every party whose behavior can change: users, sellers or partners, competitors, other teams, and the team being measured
+   Measure: every party whose behavior can change: customers, competitors, channel partners and resellers, suppliers, regulators, other teams, and the team being measured
    Recipe: none
 2. What does each one want, and what can each one do?
    Measure: one line per party: goal, options, what they see of your move
@@ -13,6 +13,15 @@ Inputs: the framing (Stage 11), the proposed change
    Measure: the chain of moves traced to its likely end, then read backward to today's choice
    Rule: a plan that only works if nobody responds is a forecast of the past
    Recipe: none
+3b. Is the other side's current behavior already their best move?
+   Measure: what the customer, partner or competitor expects to happen next, and whether what they're doing makes sense given that
+   Rule: customers who expect prices to fall or a better version to arrive are right to wait; a stronger pitch won't move them, so change what waiting costs or what buying now risks (a price guarantee, trade-in, financing)
+   Rule: a competitor doing something that looks irrational -> assume they know something or want something different, and find out which
+   Recipe: none
+3c. Where does a competitor's advantage come from?
+   Measure: the source, named: cost position, access to supply or distribution, local presence, a commitment they made early that we didn't
+   Rule: copying the visible move without the source behind it copies their costs and leaves their results behind
+   Recipe: share_growth_decomposition
 4. Will the metric survive becoming a goal?
    Measure: the cheapest ways to move the number without creating value; a guardrail for each
    Rule: no guardrail for a known shortcut -> the shortcut is the plan

@@ -30,8 +30,10 @@ Inputs: results (Stages 5, 7, 8 or 9), the reaction map (Stage 12), the decision
    Rule: run Stage 10 on it before it goes out
    Recipe: none
 8. Write it.
-   Measure: one page: the recommendation first, the evidence, what we don't know, the counter-move we expect, the tripwire
-   Recipe: none
+   Measure: one page, in this order: the answer in one sentence; what happened and why (the 2 or 3 findings that carry it); the 3 to 5 moves, each with an owner; what it costs; what it returns, as a range; what we don't know; the counter-move we expect; the tripwire
+   Rule: every move traces to a finding, and every finding to an exhibit; a move with no finding behind it is a wish
+   Rule: the return is a range with the chance of losing money next to it
+   Recipe: business_case_range, sensitivity_tornado
 
 Output: a decision memo with a named owner, a tripwire and a review date
 Gate: the memo states what would reverse the decision
