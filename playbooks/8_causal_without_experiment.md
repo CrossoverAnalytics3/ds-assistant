@@ -6,6 +6,10 @@ Inputs: what changed, where, when; panel or user-level data
 1. Can we still run an experiment (holdout, staged rollout)?
    Rule: yes -> Stage 7; the methods below are the fallback
    Recipe: none
+1b. Is the only evidence a before-and-after on one series?
+   Measure: the change at the event against the same change at every other split date
+   Rule: a third or more of ordinary splits move as much -> no evidence of an effect; find a control group
+   Recipe: before_after_placebo
 2. Did a group of units get the change at a known time?
    Measure: difference-in-differences with a pre-trend check
    Recipe: diff_in_diff

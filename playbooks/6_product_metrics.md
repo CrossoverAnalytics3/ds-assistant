@@ -32,6 +32,10 @@ Inputs: decision contract (Stage 1), event log
    Measure: new vs returning with one fixed lookback for every period compared
    Rule: never compare "first ever seen" counts across periods with different history
    Recipe: new_vs_returning
+5c. Are the rates by group real, or small-sample noise?
+   Measure: each group's rate pooled toward the overall rate, with an interval
+   Rule: rank, benchmark and set group targets on pooled rates; groups under the minimum sample get no target of their own
+   Recipe: pooled_group_rates
 6. Do new users come back?
    Measure: classic day 1, 7, 30 retention; monthly cohorts for the long view
    Recipe: retention_curve, cohort_retention

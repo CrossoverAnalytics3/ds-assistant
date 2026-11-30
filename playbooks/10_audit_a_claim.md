@@ -28,6 +28,10 @@ Layer 1, the data:
 
 Layer 2, the model:
 
+6b. Is the ratio moving because its base moved?
+   Measure: the ratio with and without the numerator items that don't depend on the denominator; the change in the denominator
+   Rule: base moved more than 20%, or part of the numerator has no unit underneath -> report the tied rate as the KPI
+   Recipe: untied_numerator_check
 7. What turns the data into the claim?
    Measure: the formula, model or metric definition, and the assumptions it needs
    Rule: a second reasonable model gives a different answer -> report both

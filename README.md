@@ -1,14 +1,14 @@
-# Data science assistant: 111 tested recipes and the playbooks that route to them
+# Data science assistant: 114 tested recipes and the playbooks that route to them
 
 LLMs write analysis code fast, and get the method wrong quietly: a test set used twice, a split that leaks, a p-value with no effect size. This project takes the other route. Each technique is a **recipe card** with tested code, each stage of an analysis is a **playbook** that says which question comes next and which recipe answers it, and the LLM's job shrinks to filling in a recipe's arguments.
 
-**Status:** the library is complete and tested. The app loop that drives it with an LLM is designed (below) but not built yet.
+**Status:** the library and the loop that drives it with an LLM are built and tested offline. Any model can drive it: Claude, an OpenAI-style company gateway, a command-line client, or a chat window by copy and paste. Coding agents use it as command-line tools. None of these routes has been run against a live model in this repo yet; `dsa.evaluate` is how you'd check one.
 
 ## What's here
 
-- **111 recipes in three tracks.** Two are analytical: modeling (stages 1 to 5: context, EDA, hypothesis tests, build, validate) and product analytics (stages 6 to 9: metrics, experiments, causal inference without an experiment, diagnosing a metric movement).
+- **114 recipes in three tracks.** Two are analytical: modeling (stages 1 to 5: context, EDA, hypothesis tests, build, validate) and product analytics (stages 6 to 9: metrics, experiments, causal inference without an experiment, diagnosing a metric movement).
 - **The third is a strategy track** (stages 10 to 15): audit a claim, frame the problem, read the game, decide and commit, size the opportunity, tell it to an executive. These are the questions around the numbers: is the comparison fair, who reacts to the decision, how big is it as a range, what does the reader need in the first sentence.
-- **138 tests.** Every recipe runs on synthetic data with a known answer. The SQL versions of the core product metrics run in SQLite and must match the Python.
+- **156 tests.** Every recipe runs on synthetic data with a known answer. The SQL versions of the core product metrics run in SQLite and must match the Python.
 - **Two real cases, and each one fixed the library:**
   - [INN Hotels](cases/inn_hotels/README.md) (hotel cancellations, modeling track): found 2 bugs and 9 gaps. The headline finding: 37% of bookings are rooms of group bookings that cancel together, so a random train/test split overstates tree models.
   - [Product case](cases/product_case/README.md) (Online Retail II and Cookie Cats): a goal-setting recipe failed on real seasonal data and was rebuilt; the diagnosis of a 22% revenue drop showed a third of it was the calendar, and an apparent collapse in new customers was an artifact of the log's start date.
@@ -19,10 +19,39 @@ recipes/     one card per technique
   eda/ tests/ prep/ models/ forecast/ validate/ text/ product/ audit/ strategy/
 cases/       inn_hotels/ and product_case/: full analyses, and the library run on real data
              strategy_review.md: both cases re-examined through stages 10 to 13
-dsa/         loader, consistency checker, catalog generator, Claude adapter
+dsa/         loader and checker, runner (run.py), agent tools (tool.py), model adapters (llm.py), scoring (evaluate.py)
+prompts/     the analyst rules every model gets
+workstreams/ a template for describing a piece of work to the runner
 tests/       every recipe exercised on data with a known answer
 CATALOG.md   generated index of all recipes, by stage
 ```
+
+## Driving it with any model
+
+**A model behind an API** (an OpenAI-style gateway shown; `--provider claude`, `command` and `manual` also work):
+
+```
+export LLM_API_KEY=...            # if your gateway uses a bearer token
+python -m dsa.run --provider openai --base-url https://your-gateway/v1 --model your-model \
+    --question "Did attach really rise after the site change?" --data weeks=weekly.csv --context @workstreams/mine.md
+```
+
+The model plans, picks recipes and fills arguments as JSON. The library checks the arguments against the card, runs the recipe, logs the result under a run ID, and checks every number in the model's write-up against the log. Bad arguments go back to the model with the error, up to 2 retries. A precheck the model marks as not met skips the recipe. The report and full transcript land in `./runs`.
+
+**A chat-only model:** `--provider manual` prints each prompt to paste into the chat and reads the reply back.
+
+**A coding agent** (Devin and similar): see [`AGENTS.md`](AGENTS.md). The agent reasons; `python -m dsa.tool` lists, shows and runs recipes, and `check` verifies the numbers in its report.
+
+**What carries over to another model, and what doesn't.** The method does: the recipes, the playbooks, the rules in `prompts/analyst_rules.md`, argument checking, the run log and the number check. Judgment depends on the model. A weaker model will pick the wrong recipe more often or miss a question worth asking. So measure it before trusting it:
+
+```
+python -m dsa.evaluate --provider openai --base-url ... --model ...   # 8 tasks with planted answers, 32 points
+python -m dsa.evaluate --export tasks/ ; python -m dsa.evaluate --grade tasks/   # the same tasks for an agent
+```
+
+A script that answers every task correctly scores 32 of 32 in the tests, and one that invents a number or picks the wrong recipe loses the matching points.
+
+**Data handling.** The runner sends the model column names, types, ranges and up to 5 example values per column; `--no-samples` sends names and types only. Run results go to the model in the explain step. Use a model your organization has approved for the data, and keep `runs/` out of version control.
 
 ## How the app uses it
 
