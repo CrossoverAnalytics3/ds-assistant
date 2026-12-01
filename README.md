@@ -9,9 +9,10 @@ LLMs write analysis code fast, and get the method wrong quietly: a test set used
 - **115 recipes in three tracks.** Two are analytical: modeling (stages 1 to 5: context, EDA, hypothesis tests, build, validate) and product analytics (stages 6 to 9: metrics, experiments, causal inference without an experiment, diagnosing a metric movement).
 - **The third is a strategy track** (stages 10 to 15): audit a claim, frame the problem, read the game, decide and commit, size the opportunity, tell it to an executive. These are the questions around the numbers: is the comparison fair, who reacts to the decision, how big is it as a range, what does the reader need in the first sentence.
 - **162 tests.** Every recipe runs on synthetic data with a known answer. The SQL versions of the core product metrics run in SQLite and must match the Python.
-- **Two real cases, and each one fixed the library:**
+- **Two real cases that each fixed the library, and a synthetic one with an answer key:**
   - [INN Hotels](cases/inn_hotels/README.md) (hotel cancellations, modeling track): found 2 bugs and 9 gaps. The headline finding: 37% of bookings are rooms of group bookings that cancel together, so a random train/test split overstates tree models.
   - [Product case](cases/product_case/README.md) (Online Retail II and Cookie Cats): a goal-setting recipe failed on real seasonal data and was rebuilt; the diagnosis of a 22% revenue drop showed a third of it was the calendar, and an apparent collapse in new customers was an artifact of the log's start date.
+  - [Weekly trading read](cases/weekly_trading_read/README.md) (synthetic lodging business): net booking growth slowed 5.6 points in a week; the read checks it's real, splits it, holds rival explanations, and sizes 3 causes (a broken app checkout, a holiday that moved, a paid-search step-up) that leave 0.5 points unexplained. An answer key checks the read against what was planted.
 
 ```
 playbooks/   the process: questions in order, the measure, the rule, the gate
