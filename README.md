@@ -1,4 +1,4 @@
-# Data science assistant: 114 tested recipes and the playbooks that route to them
+# Data science assistant: 115 tested recipes and the playbooks that route to them
 
 LLMs write analysis code fast, and get the method wrong quietly: a test set used twice, a split that leaks, a p-value with no effect size. This project takes the other route. Each technique is a **recipe card** with tested code, each stage of an analysis is a **playbook** that says which question comes next and which recipe answers it, and the LLM's job shrinks to filling in a recipe's arguments.
 
@@ -6,9 +6,9 @@ LLMs write analysis code fast, and get the method wrong quietly: a test set used
 
 ## What's here
 
-- **114 recipes in three tracks.** Two are analytical: modeling (stages 1 to 5: context, EDA, hypothesis tests, build, validate) and product analytics (stages 6 to 9: metrics, experiments, causal inference without an experiment, diagnosing a metric movement).
+- **115 recipes in three tracks.** Two are analytical: modeling (stages 1 to 5: context, EDA, hypothesis tests, build, validate) and product analytics (stages 6 to 9: metrics, experiments, causal inference without an experiment, diagnosing a metric movement).
 - **The third is a strategy track** (stages 10 to 15): audit a claim, frame the problem, read the game, decide and commit, size the opportunity, tell it to an executive. These are the questions around the numbers: is the comparison fair, who reacts to the decision, how big is it as a range, what does the reader need in the first sentence.
-- **156 tests.** Every recipe runs on synthetic data with a known answer. The SQL versions of the core product metrics run in SQLite and must match the Python.
+- **162 tests.** Every recipe runs on synthetic data with a known answer. The SQL versions of the core product metrics run in SQLite and must match the Python.
 - **Two real cases, and each one fixed the library:**
   - [INN Hotels](cases/inn_hotels/README.md) (hotel cancellations, modeling track): found 2 bugs and 9 gaps. The headline finding: 37% of bookings are rooms of group bookings that cancel together, so a random train/test split overstates tree models.
   - [Product case](cases/product_case/README.md) (Online Retail II and Cookie Cats): a goal-setting recipe failed on real seasonal data and was rebuilt; the diagnosis of a 22% revenue drop showed a third of it was the calendar, and an apparent collapse in new customers was an artifact of the log's start date.
@@ -16,7 +16,7 @@ LLMs write analysis code fast, and get the method wrong quietly: a test set used
 ```
 playbooks/   the process: questions in order, the measure, the rule, the gate
 recipes/     one card per technique
-  eda/ tests/ prep/ models/ forecast/ validate/ text/ product/ audit/ strategy/
+  eda/ tests/ prep/ models/ forecast/ validate/ text/ product/ audit/ strategy/ judgment/
 cases/       inn_hotels/ and product_case/: full analyses, and the library run on real data
              strategy_review.md: both cases re-examined through stages 10 to 13
 dsa/         loader and checker, runner (run.py), agent tools (tool.py), model adapters (llm.py), scoring (evaluate.py)
@@ -25,6 +25,10 @@ workstreams/ a template for describing a piece of work to the runner
 tests/       every recipe exercised on data with a known answer
 CATALOG.md   generated index of all recipes, by stage
 ```
+
+## How to think with it
+
+[`THINKING.md`](THINKING.md) is the routine that comes before any recipe: listen without judging, sort what you hear, ask questions that walk a conclusion back to what was seen, and keep rival hypotheses alive until the evidence separates them. The `hypothesis_ledger` recipe keeps the odds, and [`workstreams/conversation_read.md`](workstreams/conversation_read.md) captures a conversation in a form the runner can read.
 
 ## Driving it with any model
 
@@ -93,6 +97,7 @@ print(lib.signature("threshold_from_cost"))
 | 13 Decide and commit | (questions) | size of the bet, values that don't share a scale, good enough, both framings, a tripwire, and a one-page memo: answer, findings, moves, cost, return as a range |
 | 14 Size the opportunity | 5 | market size as a range with a second route to check it, market effect vs share effect, price-volume-mix, a business case with the chance of a loss, the assumptions the answer hangs on |
 | 15 Tell it to an executive | (questions) | the answer in one sentence, situation and complication, 3 reasons, page titles that tell the story alone, the hardest questions answered first, who hears it before the meeting |
+| 16 Hold rival hypotheses | 1 | the favorite, the antagonist, "nothing happened" and "something else" on one page; odds updated by each conversation and run; the next test chosen by how well it separates them |
 
 Stage 1 routes a product question (a metric, a launch, an experiment, a metric that moved) to stages 6 to 9 instead of the modeling track.
 

@@ -12,6 +12,7 @@ python -m pytest tests -q          # everything should pass before you start
 ## The loop
 
 1. Read the question. If a definition, a date or the decision is missing, ask before computing.
+   Then follow THINKING.md: write the rival hypotheses (Stage 16 playbook) before running anything, and keep a `hypothesis_ledger` as results come in.
 2. Find the stage: `python -m dsa.tool playbook 1` routes questions to stages 2 to 15. Read that stage's playbook.
 3. Profile the data: `python -m dsa.tool profile --data name=path.csv`
 4. For each playbook question that applies:

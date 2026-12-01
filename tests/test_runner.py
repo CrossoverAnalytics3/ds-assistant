@@ -31,7 +31,8 @@ class Oracle:
         t = TASKS.get(field(prompt, "QUESTION"))
         if "PHASE: plan" in prompt:
             rid = self.wrong or t.reference["recipe"]
-            return "Here's the plan:\n```json\n" + json.dumps({"steps": [{"recipe": rid, "why": "fits the question"}]}) + "\n```"
+            hyps = [{"name": n, "held_by": "analyst", "would_embarrass_it": "a flat result"} for n in ("the assumed cause", "nothing real happened", "something else")]
+            return "Here's the plan:\n```json\n" + json.dumps({"hypotheses": hyps, "steps": [{"recipe": rid, "why": "fits the question"}]}) + "\n```"
         if "PHASE: fill" in prompt:
             args = t.reference["args"] if not self.wrong else {"a": 1}
             return json.dumps({"args": args, "prechecks": [{"check": "periods complete", "status": "met", "note": ""}]})
@@ -68,7 +69,7 @@ def test_runner_writes_a_report_with_run_ids_and_a_number_check(tmp_path):
     assert rec["ok"] and rec["recipe"] == "untied_numerator_check" and (tmp_path / f"{rec['run_id']}.json").exists()
     report = open(out["report_path"]).read()
     assert rec["run_id"] in report and "numbers checked" in report and "all match" in report
-    assert "What this doesn't prove" in report
+    assert "What this doesn't prove" in report and "## Hypotheses on the table" in report and "nothing real happened" in report
 
 
 def test_runner_stops_to_ask_when_the_model_needs_context(tmp_path):

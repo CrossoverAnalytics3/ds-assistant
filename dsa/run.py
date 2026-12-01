@@ -48,7 +48,9 @@ class Analyst:
             f"QUESTION: {question}", f"CONTEXT: {context or 'none given'}",
             "DATA: " + json.dumps(prof), "CATALOG: " + json.dumps(cat),
             f'Reply with {{"clarify": ["question", ...]}} if you must, or with '
-            f'{{"steps": [{{"recipe": "<id>", "why": "<one line>"}}]}} using 1 to {self.max_steps} recipes, in order.']))
+            f'{{"hypotheses": [{{"name": "...", "held_by": "...", "would_embarrass_it": "..."}}], '
+            f'"steps": [{{"recipe": "<id>", "why": "<which hypotheses its result separates>"}}]}} '
+            f'with at least 3 hypotheses and 1 to {self.max_steps} recipes, in order.']))
         if plan.get("clarify"):
             return self._finish(question, plan=plan, records=[], answer=None, check=None, clarify=plan["clarify"])
         steps = [s for s in plan.get("steps", [])][: self.max_steps]
@@ -109,7 +111,13 @@ class Analyst:
         if clarify:
             lines += ["**The model needs answers before it can start:**", ""] + [f"- {q}" for q in clarify]
         else:
-            lines += [answer.get("text", ""), ""]
+            hyps = (plan or {}).get("hypotheses") or []
+            if hyps:
+                lines += ["## Hypotheses on the table", "", "| Hypothesis | Held by | What would embarrass it |", "|---|---|---|"]
+                lines += [f"| {h.get('name', '')} | {h.get('held_by', '')} | {h.get('would_embarrass_it', '')} |" for h in hyps if isinstance(h, dict)] + [""]
+            else:
+                lines += ["_The model named no rival hypotheses._", ""]
+            lines += ["## Answer", "", answer.get("text", ""), ""]
             if answer.get("not_proven"):
                 lines += ["## What this doesn't prove", ""] + [f"- {x}" for x in answer["not_proven"]] + [""]
             if answer.get("next_steps"):
